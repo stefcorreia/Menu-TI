@@ -213,10 +213,17 @@ goto menu
 
 :firewall
 cls
+setlocal
 rem * Configuracao de firewall por Estefanio Correia *
-echo Abrindo configuracoes do Firewall do Windows...
-firewall.cpl
-echo Use a ferramenta para ativar ou desativar o firewall.
+for /f "tokens=2 delims= " %%f in ('"netsh advfirewall show allprofiles state | findstr "State" "') do (if "%%f" EQU "ON" set FirewallEnabled=1)
+if defined FirewallEnabled (
+    echo Firewall desabilitado.
+    netsh advfirewall set allprofiles state OFF >nul
+) else (
+    echo Firewall habilitado.
+    netsh advfirewall set allprofiles state ON >nul
+)
+endlocal
 pause
 goto menu
 
