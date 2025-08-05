@@ -1,6 +1,7 @@
 @echo off
 title Menu de Reparo e Ferramentas de TI - v2.1
 color 0A
+call :admin
 rem ***************************************************
 rem *        Criado por Estefanio Correia             *
 rem * Menu de Reparo e Ferramentas de TI - v2.1      *
@@ -213,10 +214,17 @@ goto menu
 
 :firewall
 cls
+setlocal
 rem * Configuracao de firewall por Estefanio Correia *
-echo Abrindo configuracoes do Firewall do Windows...
-firewall.cpl
-echo Use a ferramenta para ativar ou desativar o firewall.
+for /f "tokens=2 delims= " %%f in ('"netsh advfirewall show allprofiles state | findstr "State" "') do (if "%%f" EQU "ON" set FirewallEnabled=1)
+if defined FirewallEnabled (
+    echo Firewall desabilitado.
+    netsh advfirewall set allprofiles state OFF >nul
+) else (
+    echo Firewall habilitado.
+    netsh advfirewall set allprofiles state ON >nul
+)
+endlocal
 pause
 goto menu
 
@@ -328,6 +336,16 @@ winget uninstall "%appuninstall%"
 echo Desinstalacao concluida ou erro exibido acima.
 pause
 goto winget
+
+:admin
+setlocal enabledelayedexpansion
+(net session >nul 2>&1) && goto :administ1
+set "args="%~f0" %*" & set "args=!args:"=\"!"
+powershell -command "start cmd -ArgumentList '/c call %args%' -verb runas" >nul
+exit
+:administ1
+endlocal
+exit /b
 
 :exit
 cls
