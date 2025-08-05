@@ -1,6 +1,7 @@
 @echo off
 title Menu de Reparo e Ferramentas de TI - v2.1
 color 0A
+call :admin
 rem ***************************************************
 rem *        Criado por Estefanio Correia             *
 rem * Menu de Reparo e Ferramentas de TI - v2.1      *
@@ -335,6 +336,16 @@ winget uninstall "%appuninstall%"
 echo Desinstalacao concluida ou erro exibido acima.
 pause
 goto winget
+
+:admin
+setlocal enabledelayedexpansion
+(net session >nul 2>&1) && goto :administ1
+set "args="%~f0" %*" & set "args=!args:"=\"!"
+powershell -command "start cmd -ArgumentList '/c call %args%' -verb runas" >nul
+exit
+:administ1
+endlocal
+exit /b
 
 :exit
 cls
